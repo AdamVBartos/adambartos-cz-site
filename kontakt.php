@@ -105,12 +105,14 @@ if (count($hits) >= RATE_LIMIT) {
 $name    = clean(isset($_POST['name']) ? $_POST['name'] : '', true);
 $company = clean(isset($_POST['company']) ? $_POST['company'] : '', true);
 $email   = clean(isset($_POST['email']) ? $_POST['email'] : '', true);
+$phone   = clean(isset($_POST['phone']) ? $_POST['phone'] : '', true); // nepovinné
 $message = clean(isset($_POST['message']) ? $_POST['message'] : '', false);
 $consent = isset($_POST['consent']) ? $_POST['consent'] : '';
 
 if ($name === '' || text_len($name) > 100
     || text_len($company) > 120
     || text_len($email) > 160 || !filter_var($email, FILTER_VALIDATE_EMAIL)
+    || ($phone !== '' && !preg_match('/^[+0-9 ()\-]{6,40}$/', $phone))
     || text_len($message) < 10 || text_len($message) > 4000
     || $consent !== '1') {
     respond(422, false, 'invalid');
@@ -120,7 +122,8 @@ if ($name === '' || text_len($name) > 100
 $subject = 'Nová poptávka z webu: ' . $name;
 $body = "Jméno: $name\n"
     . 'Společnost: ' . ($company !== '' ? $company : '-') . "\n"
-    . "E-mail: $email\n\n"
+    . "E-mail: $email\n"
+    . 'Telefon: ' . ($phone !== '' ? $phone : '-') . "\n\n"
     . "Zpráva:\n" . str_replace(array("\r\n", "\r"), "\n", $message) . "\n\n"
     . "--\nOdesláno z formuláře na adambartos.cz, " . date('j. n. Y H:i') . "\n";
 
